@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { addTodo } from '../redux/todosSlice';
 
 /**
- * TodoForm handles input fields, local input state, validation, 
- * and notifies the parent container when a valid task is added.
+ * TodoForm handles input fields, local input state, validation,
+ * and dispatches an addTodo Redux action when a valid task is submitted.
+ * 
+ * Migration: prop-drilled addTask → Redux useDispatch + addTodo action
  */
-function TodoForm({ addTask }) {
+function TodoForm() {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  const dispatch = useDispatch();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,8 +24,8 @@ function TodoForm({ addTask }) {
       return;
     }
     
-    // Pass valid text up to App.jsx handler
-    addTask(trimmedText);
+    // Dispatch Redux action instead of calling prop function
+    dispatch(addTodo(trimmedText));
     
     // Reset local form states
     setText('');

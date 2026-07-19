@@ -1,10 +1,17 @@
 import React from 'react';
+import { useDispatch } from 'react-redux';
+import { toggleTodo, deleteTodo } from '../redux/todosSlice';
 
 /**
  * TodoItem represents an individual task card.
  * It provides custom checkbox styles, status toggling, and task removal.
+ * 
+ * Migration: prop-drilled toggleComplete/deleteTask → Redux useDispatch
+ * Still receives the task object as a prop for rendering data.
  */
-function TodoItem({ task, toggleComplete, deleteTask }) {
+function TodoItem({ task }) {
+  const dispatch = useDispatch();
+
   return (
     <div className={`todo-item ${task.completed ? 'completed' : ''}`}>
       <div className="todo-item-content">
@@ -12,7 +19,7 @@ function TodoItem({ task, toggleComplete, deleteTask }) {
           <input
             type="checkbox"
             checked={task.completed}
-            onChange={() => toggleComplete(task.id)}
+            onChange={() => dispatch(toggleTodo(task.id))}
             aria-label={`Mark "${task.text}" as ${task.completed ? 'incomplete' : 'complete'}`}
           />
           <span className="custom-checkbox"></span>
@@ -23,7 +30,7 @@ function TodoItem({ task, toggleComplete, deleteTask }) {
       </div>
       
       <button
-        onClick={() => deleteTask(task.id)}
+        onClick={() => dispatch(deleteTodo(task.id))}
         className="delete-button"
         title="Delete task"
         aria-label={`Delete task "${task.text}"`}

@@ -1,79 +1,124 @@
-# 🌟 Task Flow — Premium React To-Do Application
+# ⚡ Task Flow — React State Management App
 
-**Task Flow** is a high-performance, single-page React To-Do application built on top of the modern **Vite** toolchain. It features a premium, responsive glassmorphic dark-theme UI, robust input validation, and local storage synchronization to ensure tasks persist across browser reloads.
+A feature-rich React application demonstrating **Context API** and **Redux Toolkit** for state management. Built with Vite, React 19, and modern UI design.
+
+🔗 **Live Demo**: [_Vercel link coming soon_]()
 
 ---
 
-## ✨ Features
+## 📸 Features
 
-- 🎨 **Premium Glassmorphic Design**: A visually stunning UI featuring smooth gradient headers, customized checkbox animations, glow-on-focus input states, and transition animations for addition and removal.
-- 💾 **Local Storage Synchronization**: Tasks are automatically saved to the browser's `localStorage` via a `useEffect` hook and reloaded on page refresh using lazy state initialization.
-- 📊 **Active vs. Completed Partitioning**: Dynamically filters and groups items. Completed tasks automatically move to the bottom under a dedicated "Completed" section complete with a dynamic task count badge.
-- ⚠️ **Form Validation**: Clean validation error feedback preventing empty or whitespace-only submissions.
-- 📱 **Fully Responsive Layout**: Optimizes layout seamlessly across mobile, tablet, and desktop viewports.
-- ⚡ **React Performance Best Practices**: Built completely with functional components, proper list mapping using unique string IDs (e.g. `crypto.randomUUID()`), and strict prop drilling.
+- **🎨 Theme Toggle** — Dark/Light mode via Context API with localStorage persistence
+- **🔐 Authentication** — Fake login/logout flow using Context API + `useReducer`
+- **✅ Todo Management** — Full CRUD with Redux Toolkit (`createSlice`)
+- **👥 Users Directory** — Async API fetching with `createAsyncThunk` from JSONPlaceholder
+- **🔍 Smart Filters** — All / Active / Completed filter via Redux state
+- **📱 Responsive** — Glassmorphism UI that works on all screen sizes
+
+---
+
+## 🏗️ Architecture
+
+### Context API (Shared UI State)
+
+| Context | Pattern | Purpose |
+|---------|---------|---------|
+| `ThemeContext` | `createContext` + `useState` | Dark/light theme toggle with localStorage |
+| `AuthContext` | `createContext` + `useReducer` | Authentication state with login/logout actions |
+
+### Redux Toolkit (Application State)
+
+| Slice | Key Features | Purpose |
+|-------|-------------|---------|
+| `todosSlice` | `createSlice`, reducers, selectors | Todo CRUD + filter management |
+| `usersSlice` | `createAsyncThunk`, `extraReducers` | Async API calls with loading/error/success states |
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Framework**: React 19 (Functional Components)
-- **Build Tool**: Vite 8
-- **Styling**: Vanilla CSS (CSS Custom Properties, Flexbox, Keyframes, Media Queries)
-- **Icons**: Custom Inline SVGs
-- **Data Persistence**: HTML5 LocalStorage API
+- **React 19** — UI library
+- **Redux Toolkit** — State management with `createSlice` & `createAsyncThunk`
+- **React Redux** — React bindings (`Provider`, `useSelector`, `useDispatch`)
+- **React Router DOM** — Client-side routing
+- **Vite** — Build tool & dev server
+- **Vanilla CSS** — Custom design system with CSS variables
 
 ---
 
-## 📂 Project Structure
+## 📁 Project Structure
 
-```text
-react-todo-task/
-├── public/                 # Static assets
-├── src/
-│   ├── components/
-│   │   ├── TodoForm.jsx    # Input validation & submission form
-│   │   ├── TodoItem.jsx    # Individual task card (checkbox & delete)
-│   │   └── TodoList.jsx    # List renderer (handles empty state & partitioning)
-│   ├── App.jsx             # Root container, hooks, & state handlers
-│   ├── index.css           # Global layout & custom styling system
-│   └── main.jsx            # React root mount point
-├── index.html              # HTML entry point
-├── package.json            # Scripts & dependencies
-└── vite.config.js          # Vite bundler configurations
+```
+src/
+├── main.jsx                    # Entry — wraps with all providers
+├── App.jsx                     # Layout shell with routing
+├── index.css                   # Design system (dark/light themes)
+├── context/
+│   ├── ThemeContext.jsx         # Context API — theme toggle
+│   └── AuthContext.jsx          # Context API — auth with useReducer
+├── redux/
+│   ├── store.js                # Redux store (configureStore)
+│   ├── todosSlice.js           # Slice #1 — todos CRUD
+│   └── usersSlice.js           # Slice #2 — async API (createAsyncThunk)
+└── components/
+    ├── Navbar.jsx               # Navigation bar
+    ├── ThemeToggle.jsx          # Theme switch (consumes ThemeContext)
+    ├── AuthBar.jsx              # Login/logout (consumes AuthContext)
+    ├── TodoForm.jsx             # Add todo (dispatches Redux action)
+    ├── TodoFilter.jsx           # Filter tabs (dispatches Redux action)
+    ├── TodoList.jsx             # Todo list (reads from Redux store)
+    ├── TodoItem.jsx             # Single todo card (dispatches Redux actions)
+    └── UsersPanel.jsx           # Users grid (createAsyncThunk demo)
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Getting Started
 
 ### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed.
+- Node.js 18+
+- npm 9+
 
-### 1. Clone the repository & Navigate to directory
-```bash
-git clone <your-repo-url>
-cd react-todo-task
-```
+### Installation
 
-### 2. Install Dependencies
 ```bash
+# Clone the repository
+git clone https://github.com/ImranTahir673/react-state-management-app.git
+cd react-state-management-app
+
+# Install dependencies
 npm install
-```
 
-### 3. Run Development Server
-```bash
+# Start development server
 npm run dev
 ```
-Open **http://localhost:5173** in your browser to view the application.
 
-### 4. Build for Production
+### Build for Production
+
 ```bash
 npm run build
+npm run preview
 ```
-This builds the production-ready assets into the `dist/` directory.
+
+---
+
+## ✅ Acceptance Criteria
+
+| Criteria | Status |
+|----------|--------|
+| Built an app using Context API for shared state | ✅ ThemeContext + AuthContext |
+| Created a Redux store with at least 2 slices | ✅ todosSlice + usersSlice |
+| Used `createAsyncThunk` for an API call | ✅ `fetchUsers` → JSONPlaceholder API |
+
+---
+
+## 📚 Learning Resources
+
+- [Context API in React](https://www.youtube.com/watch?v=aL6PBTtdt40&list=PLSsAz5wf2lkK4BMTGofyd1JEryLwZG0Lf)
+- [Redux Toolkit Crash Course](https://www.youtube.com/watch?v=1i04-A7kfFI)
 
 ---
 
 ## 📝 License
-This project is open-source and available under the MIT License.
+
+This project is part of the **DevWeekends Fellowship** program.

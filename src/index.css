@@ -1,21 +1,81 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
-:root {
+/* ========================================
+   DESIGN TOKENS — DARK THEME (default)
+   ======================================== */
+:root,
+:root[data-theme='dark'] {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e1b4b;
   --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
   --card-bg: rgba(30, 41, 59, 0.7);
+  --card-bg-solid: #1e293b;
   --card-border: rgba(255, 255, 255, 0.08);
+  --card-border-hover: rgba(255, 255, 255, 0.15);
+  --input-bg: rgba(15, 23, 42, 0.6);
+  --input-bg-focus: rgba(15, 23, 42, 0.8);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
+  --text-muted: #475569;
   --accent-gradient: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
   --accent-hover: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  --accent-color: #818cf8;
+  --accent-color-secondary: #c084fc;
   --success-color: #34d399;
   --danger-color: #f87171;
   --danger-hover: #ef4444;
+  --warning-color: #fbbf24;
   --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
   --shadow-glow: 0 0 20px rgba(129, 140, 248, 0.15);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.15);
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --nav-bg: rgba(15, 23, 42, 0.85);
+  --nav-border: rgba(255, 255, 255, 0.06);
+  --todo-item-bg: rgba(15, 23, 42, 0.4);
+  --todo-item-hover: rgba(30, 41, 59, 0.5);
+  --completed-bg: rgba(15, 23, 42, 0.2);
+  --completed-border: rgba(255, 255, 255, 0.03);
 }
 
+/* ========================================
+   DESIGN TOKENS — LIGHT THEME
+   ======================================== */
+:root[data-theme='light'] {
+  --bg-primary: #f1f5f9;
+  --bg-secondary: #e2e8f0;
+  --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #ddd6fe 100%);
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-bg-solid: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.08);
+  --card-border-hover: rgba(0, 0, 0, 0.15);
+  --input-bg: rgba(241, 245, 249, 0.8);
+  --input-bg-focus: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  --accent-hover: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+  --accent-color: #6366f1;
+  --accent-color-secondary: #a855f7;
+  --success-color: #10b981;
+  --danger-color: #ef4444;
+  --danger-hover: #dc2626;
+  --warning-color: #f59e0b;
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+  --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.1);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --nav-border: rgba(0, 0, 0, 0.06);
+  --todo-item-bg: rgba(241, 245, 249, 0.6);
+  --todo-item-hover: rgba(255, 255, 255, 0.8);
+  --completed-bg: rgba(241, 245, 249, 0.3);
+  --completed-border: rgba(0, 0, 0, 0.03);
+}
+
+/* ========================================
+   GLOBAL RESET & BASE
+   ======================================== */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -27,20 +87,281 @@ body {
   background: var(--bg-gradient);
   color: var(--text-primary);
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 2rem 1rem;
   overflow-x: hidden;
+  transition: background 0.4s ease, color 0.3s ease;
 }
 
 #root {
   width: 100%;
-  max-width: 600px;
+  min-height: 100vh;
 }
 
-/* App Container */
-.todo-app {
+/* ========================================
+   APP SHELL LAYOUT
+   ======================================== */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-main {
+  flex: 1;
+  padding: 2rem 1rem;
+  padding-top: calc(80px + 2rem); /* account for fixed navbar */
+  display: flex;
+  justify-content: center;
+}
+
+/* ========================================
+   NAVBAR
+   ======================================== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 72px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--nav-border);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.navbar-brand {
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-logo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+
+.navbar-tagline {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.nav-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+  background: var(--card-border);
+}
+
+.nav-link--active {
+  color: var(--accent-color);
+  background: rgba(129, 140, 248, 0.1);
+}
+
+.nav-link--active:hover {
+  color: var(--accent-color);
+  background: rgba(129, 140, 248, 0.15);
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ========================================
+   THEME TOGGLE
+   ======================================== */
+.theme-toggle {
+  background: var(--card-border);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 38px;
+  height: 38px;
+}
+
+.theme-toggle:hover {
+  color: var(--warning-color);
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.2);
+  transform: rotate(15deg);
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ========================================
+   AUTH BAR
+   ======================================== */
+.auth-bar {
+  display: flex;
+  align-items: center;
+}
+
+.auth-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.auth-input {
+  padding: 0.45rem 0.75rem;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  outline: none;
+  width: 140px;
+  transition: all 0.2s ease;
+}
+
+.auth-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
+  background: var(--input-bg-focus);
+}
+
+.auth-input::placeholder {
+  color: var(--text-muted);
+}
+
+.auth-login-btn {
+  padding: 0.45rem 0.85rem;
+  background: var(--accent-gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.auth-login-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.auth-bar--logged-in {
+  gap: 0.75rem;
+}
+
+.auth-user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.auth-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-gradient);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.auth-greeting {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.auth-logout-btn {
+  padding: 0.35rem 0.7rem;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-logout-btn:hover {
+  border-color: var(--danger-color);
+  color: var(--danger-color);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.auth-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.auth-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--card-border);
+  border-top-color: var(--accent-color);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ========================================
+   PAGE CONTAINER & CARD
+   ======================================== */
+.page-container {
+  width: 100%;
+  max-width: 680px;
+}
+
+.page-card {
   background: var(--card-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -50,36 +371,80 @@ body {
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.todo-app:hover {
-  border-color: rgba(255, 255, 255, 0.12);
+.page-card:hover {
+  border-color: var(--card-border-hover);
   box-shadow: var(--shadow-lg), var(--shadow-glow);
 }
 
-/* Header */
-.todo-header {
-  text-align: center;
+/* ========================================
+   PAGE HEADER (with stats ring)
+   ======================================== */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.todo-header h1 {
-  font-size: 2.5rem;
+.page-header-text h2 {
+  font-size: 1.8rem;
   font-weight: 700;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
   background: var(--accent-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  margin-bottom: 0.5rem;
+  background-clip: text;
+  margin-bottom: 0.25rem;
 }
 
-.todo-header p {
+.page-header-text p {
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
-/* Form Styles */
+/* Stats Ring */
+.stats-ring {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-ring-svg {
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+}
+
+.stats-ring-bg {
+  fill: none;
+  stroke: var(--card-border);
+  stroke-width: 3;
+}
+
+.stats-ring-fill {
+  fill: none;
+  stroke: var(--success-color);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s ease;
+}
+
+.stats-ring-text {
+  position: absolute;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ========================================
+   FORM STYLES
+   ======================================== */
 .todo-form {
   display: flex;
   gap: 0.75rem;
@@ -93,7 +458,7 @@ body {
 .todo-input {
   width: 100%;
   padding: 1rem 1.25rem;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--input-bg);
   border: 1px solid var(--card-border);
   border-radius: 14px;
   color: var(--text-primary);
@@ -104,13 +469,13 @@ body {
 }
 
 .todo-input:focus {
-  border-color: #818cf8;
+  border-color: var(--accent-color);
   box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2), var(--shadow-glow);
-  background: rgba(15, 23, 42, 0.8);
+  background: var(--input-bg-focus);
 }
 
 .todo-input::placeholder {
-  color: #475569;
+  color: var(--text-muted);
 }
 
 .todo-button {
@@ -149,11 +514,54 @@ body {
   animation: fadeIn 0.2s ease-in-out;
 }
 
-/* Todo List Container */
+/* ========================================
+   TODO FILTER
+   ======================================== */
+.todo-filter {
+  display: flex;
+  gap: 0.35rem;
+  background: var(--todo-item-bg);
+  border-radius: 12px;
+  padding: 0.3rem;
+}
+
+.filter-btn {
+  flex: 1;
+  padding: 0.55rem 1rem;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  color: var(--text-primary);
+  background: var(--card-border);
+}
+
+.filter-btn--active {
+  background: var(--accent-gradient);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(129, 140, 248, 0.25);
+}
+
+.filter-btn--active:hover {
+  background: var(--accent-hover);
+  color: #fff;
+}
+
+/* ========================================
+   TODO LIST CONTAINER
+   ======================================== */
 .todo-list-container {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 /* Todo Section Divider for Completed Tasks */
@@ -166,16 +574,16 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-secondary);
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--card-border);
   animation: fadeIn 0.4s ease-out;
 }
 
 .todo-section-badge {
   background: rgba(129, 140, 248, 0.1);
-  color: #818cf8;
+  color: var(--accent-color);
   padding: 0.15rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.75rem;
@@ -186,7 +594,7 @@ body {
 .todo-empty-state {
   text-align: center;
   padding: 3rem 1.5rem;
-  border: 2px dashed rgba(255, 255, 255, 0.05);
+  border: 2px dashed var(--card-border);
   border-radius: 18px;
   color: var(--text-secondary);
   display: flex;
@@ -206,12 +614,14 @@ body {
   font-weight: 500;
 }
 
-/* Todo Item Card */
+/* ========================================
+   TODO ITEM
+   ======================================== */
 .todo-item {
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--todo-item-bg);
   border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  padding: 0.9rem 1.15rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -221,10 +631,10 @@ body {
 }
 
 .todo-item:hover {
-  background: rgba(30, 41, 59, 0.5);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: var(--todo-item-hover);
+  border-color: var(--card-border-hover);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-card);
 }
 
 .todo-item-content {
@@ -255,17 +665,18 @@ body {
 .custom-checkbox {
   height: 22px;
   width: 22px;
-  background-color: rgba(15, 23, 42, 0.6);
+  background-color: var(--input-bg);
   border: 2px solid var(--text-secondary);
   border-radius: 6px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .checkbox-container:hover input ~ .custom-checkbox {
-  border-color: #818cf8;
+  border-color: var(--accent-color);
   background-color: rgba(129, 140, 248, 0.1);
 }
 
@@ -302,8 +713,8 @@ body {
 }
 
 .todo-item.completed {
-  background: rgba(15, 23, 42, 0.2);
-  border-color: rgba(255, 255, 255, 0.03);
+  background: var(--completed-bg);
+  border-color: var(--completed-border);
 }
 
 .todo-item.completed .todo-text {
@@ -313,7 +724,7 @@ body {
   opacity: 0.5;
 }
 
-/* Delete Button styling */
+/* Delete Button */
 .delete-button {
   background: transparent;
   border: none;
@@ -325,6 +736,7 @@ body {
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
+  flex-shrink: 0;
 }
 
 .delete-button:hover {
@@ -337,7 +749,270 @@ body {
   height: 18px;
 }
 
-/* Keyframes animations */
+/* ========================================
+   USERS PANEL
+   ======================================== */
+.users-panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: var(--shadow-lg);
+  transition: all 0.3s ease;
+}
+
+.users-panel:hover {
+  border-color: var(--card-border-hover);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+}
+
+.users-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.users-header h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.users-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.users-subtitle code {
+  background: rgba(129, 140, 248, 0.1);
+  color: var(--accent-color);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.users-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.users-badge {
+  background: rgba(129, 140, 248, 0.1);
+  color: var(--accent-color);
+  padding: 0.3rem 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  white-space: nowrap;
+}
+
+.refresh-btn {
+  background: var(--card-border);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  width: 36px;
+  height: 36px;
+}
+
+.refresh-btn:hover {
+  color: var(--accent-color);
+  border-color: rgba(129, 140, 248, 0.3);
+  background: rgba(129, 140, 248, 0.1);
+  transform: rotate(90deg);
+}
+
+.refresh-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Users Grid */
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.user-card {
+  background: var(--todo-item-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  gap: 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.user-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent-gradient);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.user-card:hover {
+  border-color: var(--card-border-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card);
+}
+
+.user-card:hover::before {
+  opacity: 1;
+}
+
+.user-card-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-gradient);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.user-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-card-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.user-card-email {
+  font-size: 0.8rem;
+  color: var(--accent-color);
+  margin-bottom: 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-card-company {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.user-card-meta {
+  display: flex;
+  align-items: flex-start;
+}
+
+.user-card-city {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Users Loading */
+.users-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  gap: 1.25rem;
+  color: var(--text-secondary);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--card-border);
+  border-top-color: var(--accent-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.users-loading p {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* Users Error */
+.users-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.error-icon {
+  font-size: 2.5rem;
+}
+
+.users-error p {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.error-detail {
+  font-size: 0.85rem;
+  color: var(--danger-color);
+}
+
+.retry-btn {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.4rem;
+  background: var(--accent-gradient);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.retry-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+}
+
+/* ========================================
+   KEYFRAME ANIMATIONS
+   ======================================== */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -358,22 +1033,90 @@ body {
   }
 }
 
-/* Responsive adjustments */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 1rem;
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .navbar-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .navbar-actions {
+    gap: 0.5rem;
+  }
+
+  .auth-form {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .auth-input {
+    width: 110px;
+  }
+
+  .app-main {
+    padding-top: calc(130px + 1rem);
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .users-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 480px) {
-  .todo-app {
+  .page-card,
+  .users-panel {
     padding: 1.5rem;
-    gap: 1.5rem;
+    border-radius: 18px;
   }
-  
-  .todo-header h1 {
-    font-size: 2rem;
+
+  .page-header-text h2,
+  .users-header h2 {
+    font-size: 1.4rem;
   }
-  
+
   .todo-form {
     flex-direction: column;
   }
-  
+
   .todo-button {
     padding: 1rem;
+  }
+
+  .user-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .user-card-meta {
+    margin-top: 0.25rem;
+  }
+
+  .navbar-brand {
+    display: none;
+  }
+
+  .auth-greeting {
+    display: none;
   }
 }

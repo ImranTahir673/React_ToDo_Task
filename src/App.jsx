@@ -1,80 +1,92 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { selectTodoStats } from './redux/todosSlice';
+import Navbar from './components/Navbar';
 import TodoForm from './components/TodoForm';
+import TodoFilter from './components/TodoFilter';
 import TodoList from './components/TodoList';
+import UsersPanel from './components/UsersPanel';
 
 /**
- * App is the core container managing the overall application state,
- * local storage synchronization, and handlers for managing tasks.
+ * TodosPage — the main todos view.
+ * Uses Redux for state (via TodoForm, TodoFilter, TodoList).
  */
-function App() {
-  // Use lazy state initialization to read from localStorage only on initial load
-  const [tasks, setTasks] = useState(() => {
-    try {
-      const savedTasks = localStorage.getItem('react-todo-tasks');
-      return savedTasks ? JSON.parse(savedTasks) : [];
-    } catch (error) {
-      console.error('Failed to parse tasks from localStorage', error);
-      return [];
-    }
-  });
-
-  // Sync tasks state to localStorage whenever it changes
-  useEffect(() => {
-    try {
-      localStorage.setItem('react-todo-tasks', JSON.stringify(tasks));
-    } catch (error) {
-      console.error('Failed to save tasks to localStorage', error);
-    }
-  }, [tasks]);
-
-  // Handler to add a new task
-  const addTask = (text) => {
-    const newTask = {
-      // crypto.randomUUID() generates a highly unique string. Fallback to Date.now().toString()
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
-      text,
-      completed: false
-    };
-    setTasks((prevTasks) => [newTask, ...prevTasks]);
-  };
-
-  // Handler to toggle completion status of a task
-  const toggleComplete = (id) => {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
-    );
-  };
-
-  // Handler to delete a task
-  const deleteTask = (id) => {
-    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
-  };
-
-  // Calculate task statistics for positive feedback/UX info
-  const completedCount = tasks.filter((t) => t.completed).length;
-  const totalCount = tasks.length;
+function TodosPage() {
+  const stats = useSelector(selectTodoStats);
 
   return (
-    <main className="todo-app" id="todo-app-container">
-      <header className="todo-header">
-        <h1>Task Flow</h1>
-        <p>
-          {totalCount === 0
-            ? 'Organize your day, one task at a time.'
-            : `${completedCount} of ${totalCount} tasks completed`}
-        </p>
-      </header>
+    <div className="page-container">
+      <div className="page-card">
+        <header className="page-header">
+          <div className="page-header-text">
+            <h2>My Tasks</h2>
+            <p>
+              {stats.total === 0
+                ? 'Organize your day, one task at a time.'
+                : `${stats.completed} of ${stats.total} tasks completed`}
+            </p>
+          </div>
+          {stats.total > 0 && (
+            <div className="stats-ring">
+              <svg viewBox="0 0 36 36" className="stats-ring-svg">
+                <path
+                  className="stats-ring-bg"
+                  d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+                <path
+                  className="stats-ring-fill"
+                  strokeDasharray={`${stats.total > 0 ? (stats.completed / stats.total) * 100 : 0}, 100`}
+                  d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+              </svg>
+              <span className="stats-ring-text">
+                {stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0}%
+              </span>
+            </div>
+          )}
+        </header>
 
-      <TodoForm addTask={addTask} />
+        <TodoForm />
+        <TodoFilter />
+        <TodoList />
+      </div>
+    </div>
+  );
+}
 
-      <TodoList
-        tasks={tasks}
-        toggleComplete={toggleComplete}
-        deleteTask={deleteTask}
-      />
-    </main>
+/**
+ * UsersPage — the users directory view.
+ * Demonstrates createAsyncThunk via UsersPanel.
+ */
+function UsersPage() {
+  return (
+    <div className="page-container">
+      <UsersPanel />
+    </div>
+  );
+}
+
+/**
+ * App is the layout shell with navigation and routing.
+ * - Navbar uses Context API (ThemeContext + AuthContext)
+ * - Routes render Redux-powered pages
+ */
+function App() {
+  return (
+    <div className="app-shell">
+      <Navbar />
+      <main className="app-main">
+        <Routes>
+          <Route path="/" element={<TodosPage />} />
+          <Route path="/users" element={<UsersPage />} />
+        </Routes>
+      </main>
+    </div>
   );
 }
 
