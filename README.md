@@ -2,7 +2,7 @@
 
 A feature-rich React application demonstrating **Context API** and **Redux Toolkit** for state management. Built with Vite, React 19, and modern UI design.
 
-🔗 **Live Demo**: [(https://react-to-do-task-phi.vercel.app/)]()
+🔗 **Live Demo**: [https://react-to-do-task-phi.vercel.app]()
 
 ---
 
