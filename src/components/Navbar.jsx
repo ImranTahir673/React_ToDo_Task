@@ -1,21 +1,34 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import ThemeToggle from './ThemeToggle';
 import AuthBar from './AuthBar';
+import { useAuth } from '../context/AuthContext';
+import { clearTodos } from '../redux/todosSlice';
 
 /**
  * Navbar — top navigation bar with:
  * - App branding
  * - Route navigation links (Todos, Users)
- * - Auth bar (Context API)
+ * - Auth bar (Context API — real JWT)
  * - Theme toggle (Context API)
  */
 function Navbar() {
+  const { logout } = useAuth();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(clearTodos());
+    logout();
+    navigate('/login');
+  };
+
   return (
     <nav className="navbar">
       <div className="navbar-brand">
         <h1 className="navbar-logo">Task Flow</h1>
-        <span className="navbar-tagline">State Management Demo</span>
+        <span className="navbar-tagline">MERN Stack Todo App</span>
       </div>
 
       <div className="navbar-links">
@@ -49,7 +62,7 @@ function Navbar() {
       </div>
 
       <div className="navbar-actions">
-        <AuthBar />
+        <AuthBar onLogout={handleLogout} />
         <ThemeToggle />
       </div>
     </nav>

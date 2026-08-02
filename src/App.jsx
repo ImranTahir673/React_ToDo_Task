@@ -1,16 +1,19 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useAuth } from './context/AuthContext';
 import { selectTodoStats } from './redux/todosSlice';
 import Navbar from './components/Navbar';
 import TodoForm from './components/TodoForm';
 import TodoFilter from './components/TodoFilter';
 import TodoList from './components/TodoList';
 import UsersPanel from './components/UsersPanel';
+import LoginPage from './components/LoginPage';
+import ProtectedRoute from './components/ProtectedRoute';
 
 /**
  * TodosPage — the main todos view.
- * Uses Redux for state (via TodoForm, TodoFilter, TodoList).
+ * Uses Redux async thunks to fetch/manage tasks from the API.
  */
 function TodosPage() {
   const stats = useSelector(selectTodoStats);
@@ -73,17 +76,50 @@ function UsersPage() {
 
 /**
  * App is the layout shell with navigation and routing.
- * - Navbar uses Context API (ThemeContext + AuthContext)
- * - Routes render Redux-powered pages
+ * - /login renders the login page (public)
+ * - / and /users are protected routes requiring authentication
  */
 function App() {
+  const { isAuthenticated, loading } = useAuth();
+
+  // Show nothing while checking auth status on mount
+  if (loading) {
+    return (
+      <div className="app-loading">
+        <div className="spinner spinner--large"></div>
+        <p>Loading Task Flow...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
-      <Navbar />
+      {isAuthenticated && <Navbar />}
       <main className="app-main">
         <Routes>
-          <Route path="/" element={<TodosPage />} />
-          <Route path="/users" element={<UsersPage />} />
+          <Route
+            path="/login"
+            element={
+              isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <TodosPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <ProtectedRoute>
+                <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>

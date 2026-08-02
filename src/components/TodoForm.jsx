@@ -1,43 +1,44 @@
 import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { addTodo } from '../redux/todosSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { addTodoAsync, selectTodosError, clearError } from '../redux/todosSlice';
 
 /**
  * TodoForm handles input fields, local input state, validation,
- * and dispatches an addTodo Redux action when a valid task is submitted.
- * 
- * Migration: prop-drilled addTask → Redux useDispatch + addTodo action
+ * and dispatches an addTodoAsync thunk to create a task via the API.
  */
 function TodoForm() {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const dispatch = useDispatch();
+  const apiError = useSelector(selectTodosError);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Trim text to verify if it is empty or only whitespaces
     const trimmedText = text.trim();
     
     if (!trimmedText) {
       setError('Task text cannot be empty.');
       return;
     }
-    
-    // Dispatch Redux action instead of calling prop function
-    dispatch(addTodo(trimmedText));
-    
-    // Reset local form states
-    setText('');
-    setError('');
+
+    setSubmitting(true);
+    try {
+      await dispatch(addTodoAsync(trimmedText)).unwrap();
+      setText('');
+      setError('');
+    } catch (err) {
+      setError(typeof err === 'string' ? err : 'Failed to add task');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleInputChange = (e) => {
     setText(e.target.value);
-    // Dynamically clear validation error if user types
-    if (error) {
-      setError('');
-    }
+    if (error) setError('');
+    if (apiError) dispatch(clearError());
   };
 
   return (
@@ -51,10 +52,18 @@ function TodoForm() {
             onChange={handleInputChange}
             placeholder="Add a new task..."
             aria-label="New task input"
+            disabled={submitting}
           />
         </div>
-        <button type="submit" className="todo-button">
-          Add Task
+        <button type="submit" className="todo-button" disabled={submitting}>
+          {submitting ? (
+            <>
+              <div className="btn-spinner"></div>
+              Adding...
+            </>
+          ) : (
+            'Add Task'
+          )}
         </button>
       </form>
       {error && <p className="form-error" role="alert">{error}</p>}

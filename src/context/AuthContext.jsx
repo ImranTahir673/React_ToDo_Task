@@ -1,9 +1,10 @@
-import React, { createContext, useReducer, useContext } from 'react';
+import React, { createContext, useReducer, useContext, useEffect } from 'react';
+import API from '../api/axiosConfig';
 
 /**
- * AuthContext — Context API demonstration using useReducer
- * Provides a shared authentication state across the application.
- * Demonstrates the createContext + useReducer pattern for more complex state.
+ * AuthContext — Context API with real JWT authentication.
+ * Provides login, register, logout, and auto-load user on mount.
+ * Uses the Express backend API for authentication.
  */
 const AuthContext = createContext();
 
@@ -12,19 +13,19 @@ const AUTH_ACTIONS = {
   LOGIN: 'LOGIN',
   LOGOUT: 'LOGOUT',
   SET_LOADING: 'SET_LOADING',
+  AUTH_ERROR: 'AUTH_ERROR',
 };
 
-// Initial auth state
+// Initial auth state — check localStorage for existing token
 const initialState = {
-  user: null,
-  isAuthenticated: false,
-  loading: false,
+  user: JSON.parse(localStorage.getItem('user')) || null,
+  isAuthenticated: !!localStorage.getItem('token'),
+  loading: true, // Start as true to check token on mount
+  error: null,
 };
 
 /**
  * authReducer — manages auth state transitions.
- * Demonstrates how useReducer handles complex state logic
- * compared to simple useState.
  */
 function authReducer(state, action) {
   switch (action.type) {
@@ -34,6 +35,7 @@ function authReducer(state, action) {
         user: action.payload,
         isAuthenticated: true,
         loading: false,
+        error: null,
       };
     case AUTH_ACTIONS.LOGOUT:
       return {
@@ -41,11 +43,20 @@ function authReducer(state, action) {
         user: null,
         isAuthenticated: false,
         loading: false,
+        error: null,
       };
     case AUTH_ACTIONS.SET_LOADING:
       return {
         ...state,
         loading: action.payload,
+      };
+    case AUTH_ACTIONS.AUTH_ERROR:
+      return {
+        ...state,
+        user: null,
+        isAuthenticated: false,
+        loading: false,
+        error: action.payload,
       };
     default:
       return state;
@@ -65,33 +76,81 @@ export function useAuth() {
 }
 
 /**
- * AuthProvider wraps the app and provides authentication state + actions
- * to all children via Context API.
- * Uses useReducer for state management to demonstrate
- * the Context + Reducer pattern.
+ * AuthProvider wraps the app and provides real JWT authentication.
+ * On mount, checks for existing token and loads user data.
  */
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
-  // Simulated login — fake async operation to demonstrate loading state
-  const login = async (username) => {
+  // On mount, verify existing token by fetching user data
+  useEffect(() => {
+    const loadUser = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        dispatch({ type: AUTH_ACTIONS.SET_LOADING, payload: false });
+        return;
+      }
+
+      try {
+        const res = await API.get('/api/auth/me');
+        dispatch({
+          type: AUTH_ACTIONS.LOGIN,
+          payload: res.data.data,
+        });
+      } catch (err) {
+        // Token is invalid or expired
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        dispatch({ type: AUTH_ACTIONS.AUTH_ERROR, payload: 'Session expired' });
+      }
+    };
+
+    loadUser();
+  }, []);
+
+  // Register a new user
+  const register = async (name, email, password) => {
     dispatch({ type: AUTH_ACTIONS.SET_LOADING, payload: true });
 
-    // Simulate a brief network delay
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    const res = await API.post('/api/auth/register', {
+      name,
+      email,
+      password,
+    });
+
+    // Store token and user data
+    localStorage.setItem('token', res.data.token);
+    localStorage.setItem('user', JSON.stringify(res.data.data));
 
     dispatch({
       type: AUTH_ACTIONS.LOGIN,
-      payload: {
-        name: username,
-        avatar: username.charAt(0).toUpperCase(),
-        loginTime: new Date().toLocaleTimeString(),
-      },
+      payload: res.data.data,
     });
   };
 
-  // Logout action
+  // Login with email and password
+  const login = async (email, password) => {
+    dispatch({ type: AUTH_ACTIONS.SET_LOADING, payload: true });
+
+    const res = await API.post('/api/auth/login', {
+      email,
+      password,
+    });
+
+    // Store token and user data
+    localStorage.setItem('token', res.data.token);
+    localStorage.setItem('user', JSON.stringify(res.data.data));
+
+    dispatch({
+      type: AUTH_ACTIONS.LOGIN,
+      payload: res.data.data,
+    });
+  };
+
+  // Logout — clear token and user data
   const logout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     dispatch({ type: AUTH_ACTIONS.LOGOUT });
   };
 
@@ -99,7 +158,9 @@ export function AuthProvider({ children }) {
     user: state.user,
     isAuthenticated: state.isAuthenticated,
     loading: state.loading,
+    error: state.error,
     login,
+    register,
     logout,
   };
 
